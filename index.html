@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>印象人居环境之园林</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Serif SC', serif;
+            color: #333;
+            overflow-x: hidden;
+            height: 100vh;
+            touch-action: pan-y;
+        }
+        
+        .container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page {
+            width: 100%;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+        }
+        
+        .content {
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.5s, opacity 0.5s;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        
+        .page.active .content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: #2a5a44;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: #4a7c59;
+            color: white;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            background-color: #3a6348;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .indicator {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            margin: 8px 0;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .dot.active {
+            background-color: white;
+            transform: scale(1.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+        }
+        
+        .scroll-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            animation: bounce 2s infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .scroll-hint i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) translateX(-50%);
+            }
+            40% {
+                transform: translateY(-10px) translateX(-50%);
+            }
+            60% {
+                transform: translateY(-5px) translateX(-50%);
+            }
+        }
+        
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .leaves {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .leaf {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.6;
+            animation: float 10s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            p {
+                font-size: 1rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            p {
+                font-size: 0.9rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+</head>
+<body>
+    <div class="container" id="container">
+        <!-- 第1页：封面 -->
+        <div class="page active" id="page1" style="background-image: url('https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="content">
+                <h1>印象人居环境</h1>
+                <p>探索园林艺术与现代生活的完美融合</p>
+                <p>追寻人与自然和谐共生的居住理想</p>
+                <button class="btn" id="startBtn">开启园林之旅</button>
+            </div>
+            <div class="leaves" id="leaves1"></div>
+            <div class="scroll-hint">
+                <i class="fas fa-angle-double-down"></i>
+                <span>滑动浏览</span>
+            </div>
+        </div>
+        
+        <!-- 第2页：园林与人文 -->
+        <div class="page" id="page2" style="background-image: url('https://images.unsplash.com/photo-1493246507139-91e8fad9978e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="content">
+                <h1>园林 · 人文</h1>
+                <p>园林是人与自然对话的诗意空间，</p>
+                <p>承载着千年的东方智慧与美学追求。</p>
+                <p>在现代人居环境中，园林不仅是装饰，</p>
+                <p>更是生活方式的延伸与文化认同的表达。</p>
+            </div>
+            <div class="leaves" id="leaves2"></div>
+        </div>
+        
+        <!-- 第3页：生态平衡 -->
+        <div class="page" id="page3" style="background-image: url('https://images.unsplash.com/photo-1476231682828-37e571bc172f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="content">
+                <h1>生态 · 平衡</h1>
+                <p>优质人居环境的核心是生态平衡，</p>
+                <p>园林作为城市生态系统的重要节点，</p>
+                <p>调节微气候，净化空气，滋养心灵。</p>
+                <p>我们追求的不仅是美观，更是可持续的未来。</p>
+            </div>
+            <div class="leaves" id="leaves3"></div>
+        </div>
+        
+        <!-- 第4页：空间设计 -->
+        <div class="page" id="page4" style="background-image: url('https://images.unsplash.com/photo-1493809842364-78817add7ffb?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="content">
+                <h1>空间 · 设计</h1>
+                <p>园林设计是对空间的重新定义，</p>
+                <p>通过层次、比例、节奏的巧妙运用，</p>
+                <p>将有限空间转化为无限意境。</p>
+                <p>"虽由人作，宛自天开"是最高境界。</p>
+            </div>
+            <div class="leaves" id="leaves4"></div>
+        </div>
+        
+        <!-- 第5页：四季变换 -->
+        <div class="page" id="page5" style="background-image: url('https://images.unsplash.com/photo-1542273917363-3b1817f69a2b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="content">
+                <h1>四季 · 变换</h1>
+                <p>园林之美在于四时之景不同，</p>
+                <p>春日繁花似锦，夏日绿荫如盖，</p>
+                <p>秋日层林尽染，冬日银装素裹。</p>
+                <p>在季节轮回中感受生命的律动与永恒。</p>
+            </div>
+            <div class="leaves" id="leaves5"></div>
+        </div>
+        
+        <!-- 第6页：现代创新 -->
+        <div class="page" id="page6" style="background-image: url('https://images.unsplash.com/photo-1487958449943-2429e8be8625?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="content">
+                <h1>传统 · 创新</h1>
+                <p>现代园林设计融合传统智慧与创新技术，</p>
+                <p>智能灌溉、生态修复、垂直绿化等新技术，</p>
+                <p>让古老园林艺术焕发新生机。</p>
+                <p>传承而不拘泥，创新而不失本真。</p>
+            </div>
+            <div class="leaves" id="leaves6"></div>
+        </div>
+        
+        <!-- 第7页：未来展望 -->
+        <div class="page" id="page7" style="background-image: url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+            <div class="content">
+                <h1>未来 · 展望</h1>
+                <p>人居环境是人类永恒的追求，</p>
+                <p>园林作为其中重要组成部分，</p>
+                <p>将向着更加生态、智慧、人性化的方向发展。</p>
+                <p>让我们共同创造诗意的栖居之地。</p>
+                <button class="btn" id="shareBtn">分享美好</button>
+            </div>
+            <div class="leaves" id="leaves7"></div>
+        </div>
+        
+        <!-- 页面指示器 -->
+        <div class="indicator" id="indicator">
+            <div class="dot active" data-page="1"></div>
+            <div class="dot" data-page="2"></div>
+            <div class="dot" data-page="3"></div>
+            <div class="dot" data-page="4"></div>
+            <div class="dot" data-page="5"></div>
+            <div class="dot" data-page="6"></div>
+            <div class="dot" data-page="7"></div>
+        </div>
+        
+        <!-- 音乐控制 -->
+        <div class="music-control" id="musicControl">
+            <i class="fas fa-music"></i>
+            <audio id="bgMusic" loop>
+                <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+            </audio>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pages = document.querySelectorAll('.page');
+            const dots = document.querySelectorAll('.dot');
+            const container = document.getElementById('container');
+            const startBtn = document.getElementById('startBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            const musicControl = document.getElementById('musicControl');
+            const bgMusic = document.getElementById('bgMusic');
+            let currentPage = 0;
+            let isAnimating = false;
+            let startY = 0;
+            let touchStartY = 0;
+            let isMusicPlaying = false;
+            
+            // 初始化页面
+            function init() {
+                for (let i = 1; i < pages.length; i++) {
+                    pages[i].style.transform = 'translateY(100vh)';
+                }
+                
+                // 创建落叶效果
+                createLeaves();
+                
+                // 添加事件监听
+                window.addEventListener('wheel', handleWheel);
+                window.addEventListener('keydown', handleKeyDown);
+                container.addEventListener('touchstart', handleTouchStart, {passive: false});
+                container.addEventListener('touchmove', handleTouchMove, {passive: false});
+                container.addEventListener('touchend', handleTouchEnd);
+                
+                startBtn.addEventListener('click', function() {
+                    goToPage(1);
+                });
+                
+                shareBtn.addEventListener('click', function() {
+                    alert('感谢您的浏览！欢迎分享这份园林之美。');
+                });
+                
+                musicControl.addEventListener('click', toggleMusic);
+                
+                // 点击指示器跳转
+                dots.forEach(dot => {
+                    dot.addEventListener('click', function() {
+                        const pageIndex = parseInt(this.getAttribute('data-page')) - 1;
+                        goToPage(pageIndex);
+                    });
+                });
+                
+                // 检测设备是否支持自动播放
+                document.addEventListener('click', function enableAudio() {
+                    bgMusic.play().then(() => {
+                        bgMusic.pause();
+                        bgMusic.currentTime = 0;
+                    }).catch(() => {});
+                    document.removeEventListener('click', enableAudio);
+                });
+            }
+            
+            // 创建落叶效果
+            function createLeaves() {
+                const leafImages = [
+                    'https://cdn-icons-png.flaticon.com/512/188/188918.png',
+                    'https://cdn-icons-png.flaticon.com/512/188/188925.png',
+                    'https://cdn-icons-png.flaticon.com/512/188/188908.png'
+                ];
+                
+                for (let i = 1; i <= 7; i++) {
+                    const leavesContainer = document.getElementById('leaves' + i);
+                    for (let j = 0; j < 15; j++) {
+                        const leaf = document.createElement('div');
+                        leaf.className = 'leaf';
+                        const randomSize = Math.random() * 30 + 20;
+                        const randomLeft = Math.random() * 100;
+                        const randomDelay = Math.random() * 15;
+                        const randomDuration = Math.random() * 10 + 10;
+                        const randomLeaf = leafImages[Math.floor(Math.random() * leafImages.length)];
+                        
+                        leaf.style.width = randomSize + 'px';
+                        leaf.style.height = randomSize + 'px';
+                        leaf.style.left = randomLeft + '%';
+                        leaf.style.top = Math.random() * 100 + 100 + 'vh';
+                        leaf.style.animationDelay = randomDelay + 's';
+                        leaf.style.animationDuration = randomDuration + 's';
+                        leaf.style.backgroundImage = 'url(' + randomLeaf + ')';
+                        
+                        leavesContainer.appendChild(leaf);
+                    }
+                }
+            }
+            
+            // 滚动到指定页面
+            function goToPage(pageIndex) {
+                if (isAnimating || pageIndex === currentPage) return;
+                
+                isAnimating = true;
+                
+                // 计算方向
+                const direction = pageIndex > currentPage ? 1 : -1;
+                
+                // 更新当前页面
+                const oldPage = currentPage;
+                currentPage = pageIndex;
+                
+                // 更新指示器
+                updateIndicator();
+                
+                // 动画效果
+                if (direction === 1) {
+                    pages[oldPage].style.transform = 'translateY(-100vh)';
+                    pages[pageIndex].style.transform = 'translateY(0)';
+                } else {
+                    pages[oldPage].style.transform = 'translateY(100vh)';
+                    pages[pageIndex].style.transform = 'translateY(0)';
+                }
+                
+                // 更新页面active状态
+                pages.forEach((page, index) => {
+                    if (index === pageIndex) {
+                        page.classList.add('active');
+                    } else {
+                        page.classList.remove('active');
+                    }
+                });
+                
+                // 动画结束后重置状态
+                setTimeout(() => {
+                    isAnimating = false;
+                }, 800);
+            }
+            
+            // 更新指示器
+            function updateIndicator() {
+                dots.forEach((dot, index) => {
+                    if (index === currentPage) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            }
+            
+            // 处理滚轮事件
+            function handleWheel(e) {
+                if (isAnimating) return;
+                
+                e.preventDefault();
+                
+                if (e.deltaY > 0) {
+                    // 向下滚动，下一页
+                    if (currentPage < pages.length - 1) {
+                        goToPage(currentPage + 1);
+                    }
+                } else {
+                    // 向上滚动，上一页
+                    if (currentPage > 0) {
+                        goToPage(currentPage - 1);
+                    }
+                }
+            }
+            
+            // 处理键盘事件
+            function handleKeyDown(e) {
+                if (isAnimating) return;
+                
+                if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                    // 下一页
+                    if (currentPage < pages.length - 1) {
+                        goToPage(currentPage + 1);
+                        e.preventDefault();
+                    }
+                } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                    // 上一页
+                    if (currentPage > 0) {
+                        goToPage(currentPage - 1);
+                        e.preventDefault();
+                    }
+                } else if (e.key === 'Home') {
+                    // 首页
+                    goToPage(0);
+                    e.preventDefault();
+                } else if (e.key === 'End') {
+                    // 末页
+                    goToPage(pages.length - 1);
+                    e.preventDefault();
+                }
+            }
+            
+            // 处理触摸事件
+            function handleTouchStart(e) {
+                touchStartY = e.touches[0].clientY;
+            }
+            
+            function handleTouchMove(e) {
+                if (isAnimating) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                const touchY = e.touches[0].clientY;
+                const diff = touchY - touchStartY;
+                
+                // 如果垂直滚动明显，则阻止默认行为
+                if (Math.abs(diff) > 10) {
+                    e.preventDefault();
+                }
+            }
+            
+            function handleTouchEnd(e) {
+                if (isAnimating) return;
+                
+                const touchEndY = e.changedTouches[0].clientY;
+                const diff = touchEndY - touchStartY;
+                
+                // 滑动距离超过50px才触发翻页
+                if (Math.abs(diff) > 50) {
+                    if (diff > 0) {
+                        // 向上滑动，上一页
+                        if (currentPage > 0) {
+                            goToPage(currentPage - 1);
+                        }
+                    } else {
+                        // 向下滑动，下一页
+                        if (currentPage < pages.length - 1) {
+                            goToPage(currentPage + 1);
+                        }
+                    }
+                }
+            }
+            
+            // 切换音乐
+            function toggleMusic() {
+                if (isMusicPlaying) {
+                    bgMusic.pause();
+                    musicControl.innerHTML = '<i class="fas fa-music"></i>';
+                } else {
+                    bgMusic.play();
+                    musicControl.innerHTML = '<i class="fas fa-pause"></i>';
+                }
+                isMusicPlaying = !isMusicPlaying;
+            }
+            
+            // 初始化
+            init();
+        });
+    </script>
+</body>
+</html>
